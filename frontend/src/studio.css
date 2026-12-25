@@ -1,0 +1,38 @@
+.studio{background:white;color:#101d20;font-family:Inter,Arial,sans-serif}
+.mint-cover,.auth-layout .auth-landscape{background:linear-gradient(140deg,#e1eee5 0%,#b8f3ec 50%,#b6e2ed 100%);color:#10272a}
+.mint-cover{padding:18px max(5%,calc((100% - 1240px)/2)) 24px}
+.studio-nav{background:white;padding:8px 12px 8px 20px;border-radius:40px;display:flex;align-items:center;gap:24px;font-size:13px;min-height:50px}
+.studio-brand{display:inline-flex;align-items:center;gap:7px;font-size:19px;font-weight:650;color:#10272a;margin-right:auto}
+.studio-brand svg{background:#0bb2a5;color:white;border-radius:50%;width:26px;height:26px;padding:4px}
+.ink-button,.auth-layout .auth-form button[type=submit]{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:#102c2a;color:white;border-radius:32px;padding:11px 20px;font-size:14px;font-weight:550}
+.ink-button:hover{background:#165044}
+.studio-title{text-align:center;padding:clamp(30px,6vh,70px) 0 0}
+.studio-kicker,.studio-tags span{display:inline-flex;align-items:center;gap:7px;background:#f5fffc;border-radius:24px;padding:6px 12px;font-size:12px;color:#244943}
+.studio-title h1{font-size:64px;font-weight:500;line-height:1.03;margin:14px 0 10px}
+.studio-title em{color:#008e83;font-style:normal}
+.studio-title p,.studio-features p{font-size:15px;color:#435958;line-height:1.55}
+.studio-title .ink-button{margin-top:18px}
+.folder-shelf{display:flex;align-items:end;justify-content:center;gap:4%;width:min(100%,850px);margin:28px auto 0;padding-top:18px}
+.folio{--back:#2b98c6;--front:#79cfed;--edge:#afe8fd;position:relative;width:30%;aspect-ratio:1.55;isolation:isolate}
+.folio.leaf{--back:#3bad65;--front:#74d991;--edge:#b6f4c0;transform:translateY(-8%)}
+.folio.gold{--back:#de962b;--front:#edbe73;--edge:#ffda94}
+.folio-back,.folio-front{position:absolute;inset:18% 0 0;background:var(--back);border-radius:12px}
+.folio-back:before{content:'';position:absolute;bottom:98%;left:0;width:36%;height:10%;background:inherit;border-radius:8px 9px 0 0}
+.paper{position:absolute;left:7%;width:86%;height:38%;border:1px solid #e1e8e5;border-radius:7px;background:white;box-shadow:0 2px 4px #193d3426;color:#202e30;font-size:12px;display:flex;gap:6px;align-items:flex-start;padding:8px;white-space:nowrap;overflow:hidden}
+.paper svg{color:var(--back);flex-shrink:0}
+.paper-0{top:0;transform:rotate(4deg)}.paper-1{top:20%;transform:rotate(2deg)}
+.folio-front{inset:40% 0 0;background:linear-gradient(165deg,var(--front) 35%,var(--edge));border-top:2px solid var(--edge);display:flex;align-items:end;padding:10%;color:#153f40;font-size:15px;font-weight:550}
+.studio-tags{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:18px 0 0}
+.studio-tags svg{width:15px;color:#008d7b}
+.studio-features{padding:42px 5% 64px;max-width:1320px;margin:auto}
+.studio-features h2{font-size:36px;line-height:1.12;font-weight:550;margin-bottom:24px}
+.feature-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.feature-pair article{border:1px solid #dce4df;border-radius:8px;padding:10px 10px 18px}
+.feature-stage{display:grid;place-items:center;min-height:210px;background:#f3f5f3;border-radius:5px}
+.mini-panel{width:min(78%,270px);background:white;padding:15px 18px;border:1px solid #e1e7e3;border-radius:8px;display:grid;gap:8px}
+.mini-panel>svg{color:#0a9e8a}.mini-panel small{display:flex;align-items:center;gap:6px;color:#51625e}.mini-panel small svg{width:15px}.mini-panel b{margin-left:auto}.mini-progress{height:5px;background:#13af97;border-radius:5px}
+.feature-pair h3{font-size:20px;font-weight:580;margin:14px 8px 3px}.feature-pair p{margin:0 8px}
+.auth-layout .auth-landscape{justify-content:space-between;min-width:0}.auth-landscape .folder-shelf{margin-top:40px}
+main.auth-layout{background:#fff;color:#142722}.auth-layout .auth-intro,.auth-layout .auth-form label>span,.auth-layout .auth-form form+p{color:#4a6059}
+.auth-layout .auth-form input{background:#f8fbfa;border:1px solid #becfc7;color:#13261e}.auth-layout .auth-form a{color:#00776c}
+@media(max-width:760px){.studio-nav{gap:12px}.feature-link{display:none}.studio-title h1{font-size:40px}.studio-features h2{font-size:29px}.feature-pair{grid-template-columns:1fr}.auth-landscape .folder-shelf{display:none}.paper{padding:3px;font-size:8px}.paper svg{width:10px;height:10px}.folio-front{font-size:10px}.studio-tags span{font-size:10px;padding:4px 7px}.studio-tags{gap:4px}.studio-title p{max-width:300px;margin:auto}.studio-nav .ink-button{padding:8px 12px}}

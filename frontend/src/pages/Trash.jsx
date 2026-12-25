@@ -1,3 +1,4 @@
+import { Trash2, FileText } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../useAuth';
@@ -68,7 +69,7 @@ const Trash = () => {
               </div>
             ) : files.length === 0 ? (
               <div className="text-center py-20 mt-6 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700">
-                <div className="text-6xl mb-4">🗑️</div>
+                <div className="flex justify-center mb-4"><Trash2 size={18} aria-label="Trash" /></div>
                 <p className="text-gray-500 dark:text-gray-400 font-medium">Trash is empty</p>
               </div>
             ) : (
@@ -76,7 +77,7 @@ const Trash = () => {
                 {files.map((file) => (
                   <div key={file.id} className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-750 border-b border-gray-50 dark:border-gray-700 last:border-0">
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl">📄</span>
+                      <span className="text-2xl"><FileText size={24} /></span>
                       <div>
                         <p className="font-medium text-gray-900 dark:text-white text-sm">{file.name}</p>
                         <p className="text-xs text-gray-500 dark:text-gray-400">Deleted {new Date(file.deleted_at || file.created_at).toLocaleDateString()}</p>

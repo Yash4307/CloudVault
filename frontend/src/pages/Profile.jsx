@@ -92,7 +92,7 @@ const Profile = () => {
               {/* Profile Card */}
               <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
                 <div className="flex items-center gap-4 mb-6">
-                  <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                  <div className="w-16 h-16 bg-teal-700 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
                     {profile.username?.charAt(0).toUpperCase()}
                   </div>
                   <div>
@@ -169,7 +169,7 @@ const Profile = () => {
       </div>
 
       {showDeleteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm" onClick={closeDeleteModal}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 " onClick={closeDeleteModal}>
           <div
             className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-6 shadow-2xl dark:border-red-900/60 dark:bg-gray-900"
             onClick={(e) => e.stopPropagation()}

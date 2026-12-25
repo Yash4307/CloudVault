@@ -14,9 +14,9 @@ const formatBytes = (bytes) => {
 };
 
 const categoryColors = {
-  Documents: '#4f46e5',
-  Images: '#ec4899',
-  Videos: '#14b8a6',
+  Documents: '#4a90fa',
+  Images: '#34c897',
+  Videos: '#f5ac54',
   Others: '#f59e0b',
   };
 
@@ -66,15 +66,15 @@ const StorageDoughnut = ({ categories }) => {
           />
         ))}
       </svg>
-      <div className="grid flex-1 grid-cols-2 gap-3">
+      <div className="flex-1 space-y-2">
         {categories.map((item) => (
-          <div key={item.category} className="rounded-lg border border-gray-100 p-3 dark:border-gray-700">
+          <div key={item.category} className="flex items-center justify-between gap-3 border-b border-gray-100 py-2 dark:border-gray-700">
             <div className="mb-1 flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: categoryColors[item.category] }} />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{item.category}</span>
             </div>
             <p className="text-sm font-semibold text-gray-950 dark:text-white">{formatBytes(item.bytes)}</p>
-            <p className="text-xs text-gray-500 dark:text-gray-400">{item.count} file{item.count === 1 ? '' : 's'}</p>
+
           </div>
         ))}
       </div>
@@ -153,18 +153,18 @@ const Dashboard = () => {
             <div className="mb-8 grid grid-cols-1 gap-6 xl:grid-cols-[1.2fr_0.8fr]">
               <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div className="mb-4 flex items-center justify-between">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">Storage Breakdown</h3>
+                  <h3 className="font-semibold text-gray-900 dark:text-white">Storage overview</h3>
                 <span className="text-sm text-gray-500 dark:text-gray-400">{formatBytes(stats.total_storage)} of {formatBytes(quotaBytes)}</span>
                 </div>
                 <StorageDoughnut categories={stats.storage_by_type || []} />
                 <div className="mt-5 h-3 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">
-                  <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 transition-all duration-500" style={{ width: `${usedPercent}%` }} />
+                  <div className="h-full rounded-full bg-teal-700 transition-all duration-500" style={{ width: `${usedPercent}%` }} />
                 </div>
                 <p className="mt-3 text-xs text-gray-400 dark:text-gray-500">{formatBytes(Math.max(quotaBytes - stats.total_storage, 0))} remaining</p>
               </section>
 
               <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
-                <h3 className="mb-4 font-semibold text-gray-900 dark:text-white">Activity Feed</h3>
+                <h3 className="mb-4 font-semibold text-gray-900 dark:text-white">Recent activity</h3>
                 {stats.activities?.length ? (
                   <div className="space-y-4">
                     {stats.activities.map((activity) => (

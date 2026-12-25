@@ -4,6 +4,7 @@ import useAuth from './useAuth';
 import { ToastProvider } from './components/Toast';
 import ThemeProvider from './ThemeProvider';
 import Login from './pages/Login';
+import Home from './pages/Home';
 import Register from './pages/Register';
 import SharedFile from './pages/SharedFile';
 import Dashboard from './pages/Dashboard';
@@ -39,7 +40,7 @@ function App() {
               <Route path="/files/:folderId" element={<ProtectedRoute><Files /></ProtectedRoute>} />
               <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
               <Route path="/trash" element={<ProtectedRoute><Trash /></ProtectedRoute>} />
-              <Route path="/" element={<Navigate to="/dashboard" />} />
+              <Route path="/" element={<Home />} />
             </Routes>
           </ToastProvider>
         </ThemeProvider>

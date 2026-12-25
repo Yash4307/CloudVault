@@ -66,11 +66,11 @@ const FileCard = ({ file, onDelete, onRefresh }) => {
 
   return (
     <>
-      <div className="group rounded-2xl border border-gray-100 bg-white p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-gray-200 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600">
+      <div className="group rounded-2xl border border-gray-100 bg-white p-4 transition-all duration-200  hover:border-gray-200 hover:shadow-lg dark:border-gray-700 dark:bg-gray-800 dark:hover:border-gray-600">
         <div className="relative mb-3">
           <button
             type="button"
-            className={`flex aspect-square w-full items-center justify-center rounded-xl text-lg font-bold transition-transform hover:scale-105 ${badge.bg}`}
+            className={`flex h-10 min-w-10 px-2 items-center justify-center rounded-md text-xs font-bold transition-transform hover:scale-105 ${badge.bg}`}
             onClick={() => setShowPreview(true)}
           >
             {badge.label}
@@ -78,7 +78,7 @@ const FileCard = ({ file, onDelete, onRefresh }) => {
           <button
             type="button"
             onClick={() => setShowMenu((value) => !value)}
-            className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-lg bg-white/85 opacity-0 backdrop-blur-sm transition-opacity hover:bg-gray-100 group-hover:opacity-100 dark:bg-gray-800/85 dark:hover:bg-gray-700"
+            className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-lg bg-white/85 opacity-0  transition-opacity hover:bg-gray-100 group-hover:opacity-100 dark:bg-gray-800/85 dark:hover:bg-gray-700"
             aria-label="File actions"
           >
             <svg className="h-4 w-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
@@ -132,7 +132,7 @@ const FileCard = ({ file, onDelete, onRefresh }) => {
 
       {showPreview && <FilePreview file={file} onClose={() => setShowPreview(false)} />}
       {shareUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" onClick={() => setShareUrl('')}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 " onClick={() => setShareUrl('')}>
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-2xl dark:bg-gray-800" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-2 text-lg font-semibold text-gray-950 dark:text-white">Share file</h3>
             <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">Anyone with this link can view and download this file for 7 days.</p>

@@ -1,3 +1,4 @@
+import { Folder } from 'lucide-react';
 import { useState } from 'react';
 import { renameFolder } from '../api';
 
@@ -16,13 +17,13 @@ const FolderCard = ({ folder, onClick, onDelete, onRefresh }) => {
   };
 
   return (
-    <div className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg hover:border-gray-200 dark:hover:border-gray-600 transition-all duration-200 hover:-translate-y-0.5 cursor-pointer" onClick={onClick}>
+    <div className="group bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 hover:shadow-lg hover:border-gray-200 dark:hover:border-gray-600 transition-all duration-200  cursor-pointer" onClick={onClick}>
       <div className="relative mb-3">
-        <div className="w-full aspect-square bg-amber-50 dark:bg-amber-900/20 rounded-xl flex items-center justify-center text-4xl">
-          📁
+        <div className="w-10 h-10 bg-amber-50 dark:bg-amber-900/20 rounded-xl flex items-center justify-center text-4xl">
+          <Folder size={25} />
         </div>
         <button onClick={(e) => { e.stopPropagation(); setShowMenu(!showMenu); }}
-          className="absolute top-1 right-1 w-7 h-7 flex items-center justify-center rounded-lg bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm opacity-0 group-hover:opacity-100 transition-opacity">
+          className="absolute top-1 right-1 w-7 h-7 flex items-center justify-center rounded-lg bg-white/80 dark:bg-gray-800/80  opacity-0 group-hover:opacity-100 transition-opacity">
           <svg className="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 24 24">
             <circle cx="12" cy="5" r="1.5" /><circle cx="12" cy="12" r="1.5" /><circle cx="12" cy="19" r="1.5" />
           </svg>
@@ -30,11 +31,11 @@ const FolderCard = ({ folder, onClick, onDelete, onRefresh }) => {
         {showMenu && (
           <div className="absolute top-8 right-0 w-36 bg-white dark:bg-gray-800 rounded-xl shadow-xl border border-gray-100 dark:border-gray-700 py-1 z-20 animate-scale-in" onClick={e => e.stopPropagation()}>
             <button onClick={() => { setNewName(folder.name); setIsRenaming(true); setShowMenu(false); }} className="w-full text-left px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 flex items-center gap-2">
-              ✏️ Rename
+              Rename
             </button>
             <div className="border-t border-gray-100 dark:border-gray-700 my-1" />
             <button onClick={() => { onDelete(); setShowMenu(false); }} className="w-full text-left px-3 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-2">
-              🗑️ Delete
+              Delete
             </button>
           </div>
         )}

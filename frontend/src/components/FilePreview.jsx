@@ -1,3 +1,4 @@
+import { FileText } from 'lucide-react';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { downloadFile } from '../api';
 import { isTextFile } from '../utils/fileTypes';
@@ -31,7 +32,7 @@ const FilePreview = ({ file, onClose }) => {
   const isText = isTextFile(file.file_type, file.name);
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/60  flex items-center justify-center z-50 animate-fade-in" onClick={onClose}>
       <div className="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden shadow-2xl animate-scale-in" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between p-4 border-b border-gray-100 dark:border-gray-700">
           <h3 className="font-semibold text-gray-900 dark:text-white text-sm truncate">{file.name}</h3>
@@ -48,11 +49,11 @@ const FilePreview = ({ file, onClose }) => {
             <iframe src={previewUrl} className="w-full h-[70vh] rounded-xl" title={file.name} />
           ) : (
             <div className="text-center">
-              <span className="text-6xl">📄</span>
+              <span className="text-6xl"><FileText size={24} /></span>
               <p className="text-gray-500 dark:text-gray-400 mt-4">Preview not available</p>
               <a href={previewUrl} download={file.name}
                 className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-xl hover:bg-indigo-700 transition-colors">
-                ⬇️ Download
+                Download
               </a>
             </div>
           )}

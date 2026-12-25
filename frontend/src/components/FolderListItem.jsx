@@ -1,3 +1,4 @@
+import { Folder, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { renameFolder } from '../api';
 
@@ -14,7 +15,7 @@ const FolderListItem = ({ folder, onClick, onDelete }) => {
   return (
     <div className="flex items-center justify-between p-4 hover:bg-gray-50 dark:hover:bg-gray-700/30 border-b border-gray-50 dark:border-gray-700 last:border-0 group cursor-pointer" onClick={onClick}>
       <div className="flex items-center gap-3">
-        <span className="text-2xl">📁</span>
+        <span className="text-2xl"><Folder size={25} /></span>
         <div>
           {isRenaming ? (
             <div className="flex gap-1" onClick={e => e.stopPropagation()}>
@@ -33,8 +34,8 @@ const FolderListItem = ({ folder, onClick, onDelete }) => {
         </div>
       </div>
       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity" onClick={e => e.stopPropagation()}>
-        <button onClick={() => { setNewName(folder.name); setIsRenaming(true); }} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">✏️</button>
-        <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700">🗑️</button>
+        <button onClick={() => { setNewName(folder.name); setIsRenaming(true); }} className="p-1.5 text-gray-400 hover:text-gray-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"><Pencil size={16} aria-label="Rename" /></button>
+        <button onClick={onDelete} className="p-1.5 text-gray-400 hover:text-red-600 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"><Trash2 size={18} aria-label="Trash" /></button>
       </div>
     </div>
   );

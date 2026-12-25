@@ -1,3 +1,4 @@
+import { AuthVisualPanel } from '../components/AuthBackground';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -6,31 +7,6 @@ import PasswordField from '../components/PasswordField';
 
 const strengthColors = ['bg-gray-200', 'bg-red-400', 'bg-orange-400', 'bg-yellow-400', 'bg-emerald-400'];
 const strengthLabels = ['', 'Weak', 'Fair', 'Good', 'Strong'];
-
-const RegisterCloud = () => (
-  <motion.div
-    className="mx-auto mb-5 w-36"
-    animate={{ y: [0, -7, 0] }}
-    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-  >
-    <svg viewBox="0 0 180 120" className="w-full drop-shadow-xl">
-      <defs>
-        <linearGradient id="registerCloud" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6366f1" />
-          <stop offset="100%" stopColor="#14b8a6" />
-        </linearGradient>
-      </defs>
-      <motion.path
-        d="M42 88c-17 0-30-12-30-28 0-15 12-27 27-28 6-17 22-28 41-24 11-13 31-12 40 2 18-1 33 12 35 29 13 3 21 13 21 25 0 14-12 24-28 24H42z"
-        fill="url(#registerCloud)"
-        animate={{ scale: [0.98, 1.03, 0.98] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <circle cx="90" cy="61" r="23" fill="#ffffff" opacity="0.95" />
-      <path d="M90 58a10 10 0 100-20 10 10 0 000 20zM70 82c4-12 12-18 20-18s16 6 20 18" fill="none" stroke="#4f46e5" strokeWidth="7" strokeLinecap="round" />
-    </svg>
-  </motion.div>
-);
 
 const Register = () => {
   const [email, setEmail] = useState('');
@@ -63,19 +39,11 @@ const Register = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a151d] p-6">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.45 }}
-        className="relative z-10 w-full max-w-md rounded-lg border border-[#22343f] bg-[#0d1820] p-8 shadow-2xl shadow-black/30"
-      >
-        <div className="mb-7 text-center">
-          <RegisterCloud />
-          <h1 className="text-2xl font-bold text-gray-950 dark:text-white">Create your account</h1>
-          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Start storing your files securely</p>
-        </div>
-
+    <main className="auth-layout">
+      <AuthVisualPanel />
+      <section className="auth-form"><div>
+        <h1>Create your account</h1>
+        <p className="auth-intro">Register your CloudVault workspace.</p>
         {error && (
           <motion.div
             initial={{ opacity: 0, y: -10 }}
@@ -139,9 +107,9 @@ const Register = () => {
           <motion.button
             type="submit"
             disabled={isSubmitting || password.length < 6}
-            whileHover={{ scale: 1.01, boxShadow: '0 12px 35px rgba(79, 70, 229, 0.32)' }}
+            
             whileTap={{ scale: 0.99 }}
-            className="flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-indigo-600 to-cyan-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-500/25 transition disabled:opacity-60"
+            className="flex w-full items-center justify-center rounded-lg bg-teal-700 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-500/25 transition disabled:opacity-60"
           >
             {isSubmitting ? (
               <span className="flex items-center justify-center gap-2">
@@ -164,9 +132,8 @@ const Register = () => {
             Sign in
           </Link>
         </p>
-      </motion.div>
-    </div>
+      </div></section>
+    </main>
   );
 };
-
 export default Register;

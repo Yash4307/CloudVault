@@ -89,7 +89,7 @@ const FileListItem = ({ file, isLast, onDelete, onRefresh }) => {
       </div>
       {showPreview && <FilePreview file={file} onClose={() => setShowPreview(false)} />}
       {shareUrl && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm" onClick={() => setShareUrl('')}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 " onClick={() => setShareUrl('')}>
           <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-2xl dark:bg-gray-800" onClick={(e) => e.stopPropagation()}>
             <h3 className="mb-2 text-lg font-semibold text-gray-950 dark:text-white">Share file</h3>
             <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">Anyone with this link can view and download this file for 7 days.</p>

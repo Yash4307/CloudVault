@@ -1,3 +1,4 @@
+import { Folder, Upload } from 'lucide-react';
 import { useState, useRef, useCallback } from 'react';
 import useToast from '../useToast';
 
@@ -69,7 +70,7 @@ const UploadModal = ({ onUpload, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50" onClick={onClose}>
+    <div className="fixed inset-0 bg-black/40  flex items-center justify-center z-50" onClick={onClose}>
       <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 w-[480px] max-w-[95vw] shadow-2xl animate-scale-in" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Upload Files</h3>
@@ -91,7 +92,7 @@ const UploadModal = ({ onUpload, onClose }) => {
           >
             {selectedFiles.length > 0 ? (
               <div>
-                <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">📁</div>
+                <div className="w-14 h-14 bg-emerald-100 dark:bg-emerald-900/30 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3"><Folder size={25} /></div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">{selectedFiles.length} file(s) selected</p>
                 <div className="mt-2 max-h-28 overflow-y-auto space-y-1">
                   {selectedFiles.map((f, i) => (
@@ -105,7 +106,7 @@ const UploadModal = ({ onUpload, onClose }) => {
               </div>
             ) : (
               <div>
-                <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3">📤</div>
+                <div className="w-14 h-14 bg-indigo-100 dark:bg-indigo-900/30 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-3"><Upload size={24} /></div>
                 <p className="text-sm font-medium text-gray-900 dark:text-white">{isDragging ? 'Drop files here' : 'Drag & drop files here'}</p>
                 <p className="text-xs text-gray-400 mt-1">or click to browse</p>
               </div>
@@ -120,7 +121,7 @@ const UploadModal = ({ onUpload, onClose }) => {
                 <span>Uploading...</span><span>{progress}%</span>
               </div>
               <div className="w-full h-2.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
+                <div className="h-full bg-teal-700 rounded-full transition-all duration-300" style={{ width: `${progress}%` }} />
               </div>
             </div>
           )}

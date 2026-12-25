@@ -21,27 +21,12 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#071017]">
+    <main className="auth-layout">
       <AuthVisualPanel />
-
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#0a151d] p-6">
-        <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.45 }}
-          className="relative z-10 w-full max-w-md rounded-lg border border-[#22343f] bg-[#0d1820] p-8 shadow-2xl shadow-black/30"
-        >
-          <div className="mb-8 text-center">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 shadow-lg shadow-indigo-400/30 lg:hidden">
-              <svg className="h-7 w-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
-              </svg>
-            </div>
-            <h1 className="text-2xl font-bold text-white">Welcome back</h1>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Sign in to your CloudVault account</p>
-          </div>
-
-          {error && (
+      <section className="auth-form"><div>
+        <h1>Welcome back</h1>
+        <p className="auth-intro">Sign in to your CloudVault workspace.</p>
+        {error && (
             <motion.div
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -97,10 +82,8 @@ const Login = () => {
               Create one
             </Link>
           </p>
-        </motion.div>
-      </div>
-    </div>
+      </div></section>
+    </main>
   );
 };
-
 export default Login;
