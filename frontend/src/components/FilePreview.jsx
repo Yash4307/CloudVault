@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { downloadFile } from '../api';
 import { isTextFile } from '../utils/fileTypes';
 
@@ -6,20 +6,25 @@ const FilePreview = ({ file, onClose }) => {
   const [previewUrl, setPreviewUrl] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const previewUrlRef = useRef(null);
 
-  useEffect(() => {
-    loadPreview();
-    return () => { if (previewUrl) URL.revokeObjectURL(previewUrl); };
-  }, [file]);
-
-  const loadPreview = async () => {
+  const loadPreview = useCallback(async () => {
     try {
       const response = await downloadFile(file.id);
       const blob = new Blob([response.data], { type: file.file_type });
-      setPreviewUrl(URL.createObjectURL(blob));
-    } catch (err) { setError('Failed to load preview'); }
+      const objectUrl = URL.createObjectURL(blob);
+      previewUrlRef.current = objectUrl;
+      setPreviewUrl(objectUrl);
+    } catch { setError('Failed to load preview'); }
     finally { setLoading(false); }
-  };
+  }, [file]);
+
+  useEffect(() => {
+    loadPreview();
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, [loadPreview]);
 
   const isImage = file.file_type?.startsWith('image/');
   const isPDF = file.file_type === 'application/pdf';

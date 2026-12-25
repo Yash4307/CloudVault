@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import useAuth from '../useAuth';
 import { getFiles, getFolders, uploadFile, deleteFile, createFolder, deleteFolder } from '../api';
-import { useToast } from '../components/Toast';
+import useToast from '../useToast';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 import FileCard from '../components/FileCard';
@@ -52,7 +52,7 @@ const Files = () => {
       await uploadFile(formData, folderId || null);
       setRefresh((r) => r + 1);
     } catch (err) {
-      throw new Error(err.response?.data?.detail || 'Upload failed');
+      throw new Error(err.response?.data?.detail || 'Upload failed', { cause: err });
     }
   };
 
@@ -98,7 +98,7 @@ const Files = () => {
               <input type="text" placeholder="Search files..." value={search} onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-indigo-500 outline-none" />
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <button onClick={() => setViewMode('grid')} className={`px-3 py-2.5 rounded-xl border text-sm font-medium transition-all ${viewMode==='grid'?'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-700 dark:text-indigo-300':'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>▦</button>
               <button onClick={() => setViewMode('list')} className={`px-3 py-2.5 rounded-xl border text-sm font-medium transition-all ${viewMode==='list'?'bg-indigo-50 border-indigo-200 text-indigo-700 dark:bg-indigo-900/30 dark:border-indigo-700 dark:text-indigo-300':'border-gray-200 dark:border-gray-700 text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800'}`}>☰</button>
               <select value={sortBy} onChange={(e) => setSortBy(e.target.value)} className="px-3 py-2.5 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-sm text-gray-700 dark:text-gray-300">

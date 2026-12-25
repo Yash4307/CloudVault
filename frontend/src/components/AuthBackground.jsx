@@ -17,12 +17,12 @@ export const AuthMotionField = ({ intensity = 'light' }) => {
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none">
       <motion.div
-        className={`absolute inset-x-[-20%] top-14 h-28 blur-2xl ${isDark ? 'bg-cyan-400/30' : 'bg-indigo-300/60'}`}
+        className={`absolute inset-x-[-20%] top-14 h-28 blur-2xl ${isDark ? 'bg-cyan-400/20' : 'bg-emerald-300/20'}`}
         animate={{ x: ['-8%', '8%', '-8%'], opacity: [0.55, 0.9, 0.55] }}
         transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
       />
       <motion.div
-        className={`absolute inset-x-[-20%] bottom-14 h-28 blur-2xl ${isDark ? 'bg-violet-400/30' : 'bg-emerald-300/55'}`}
+        className={`absolute inset-x-[-20%] bottom-14 h-28 blur-2xl ${isDark ? 'bg-emerald-400/15' : 'bg-cyan-300/20'}`}
         animate={{ x: ['8%', '-8%', '8%'], opacity: [0.55, 0.9, 0.55] }}
         transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
       />
@@ -31,7 +31,7 @@ export const AuthMotionField = ({ intensity = 'light' }) => {
         <motion.div
           key={top}
           className={`absolute left-[-18%] h-px w-[136%] bg-gradient-to-r from-transparent to-transparent ${
-            isDark ? 'via-white/35' : 'via-indigo-400/70'
+            isDark ? 'via-white/20' : 'via-emerald-400/30'
           }`}
           style={{ top: `${top}%` }}
           animate={{ x: ['-10%', '10%', '-10%'], opacity: [0.35, 1, 0.35] }}
@@ -57,11 +57,12 @@ export const AuthMotionField = ({ intensity = 'light' }) => {
 };
 
 export const AuthVisualPanel = () => (
-  <div className="relative hidden min-h-screen overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-cyan-950 p-12 text-white lg:flex lg:w-1/2 lg:items-center lg:justify-center">
-    <AuthMotionField intensity="dark" />
-    <div className="relative z-10 max-w-lg text-center">
+  <div className="relative hidden min-h-screen overflow-hidden bg-[#071017] p-12 text-white lg:flex lg:w-1/2 lg:items-end">
+    <div className="absolute inset-0 bg-cover bg-center opacity-75" style={{ backgroundImage: "url('/alpine.jpg')" }} />
+    <div className="absolute inset-0 bg-gradient-to-t from-[#071017] via-[#071017]/35 to-transparent" />
+    <div className="relative z-10 max-w-lg pb-8 text-left">
       <motion.div
-        className="mx-auto mb-10 w-full max-w-sm"
+        className="mb-6 w-16"
         animate={{ y: [0, -10, 0] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
       >
@@ -90,14 +91,14 @@ export const AuthVisualPanel = () => (
       </motion.div>
 
       <motion.h2
-        className="mb-3 text-3xl font-bold"
+        className="mb-3 text-4xl font-bold tracking-tight"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
       >
         Your files, always within reach.
       </motion.h2>
       <motion.p
-        className="mx-auto mb-8 max-w-md text-lg text-white/75"
+        className="mb-8 max-w-md text-base text-white/75"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
@@ -105,7 +106,7 @@ export const AuthVisualPanel = () => (
         Store, organize, and recover documents in a secure workspace.
       </motion.p>
 
-      <div className="flex flex-wrap justify-center gap-3">
+      <div className="flex flex-wrap gap-3">
         {['Secure Storage', 'Fast Sync', 'Private by Default'].map((badge, index) => (
           <motion.span
             key={badge}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import useAuth from '../useAuth';
-import { AuthMotionField, AuthVisualPanel } from '../components/AuthBackground';
+import { AuthVisualPanel } from '../components/AuthBackground';
 import PasswordField from '../components/PasswordField';
 
 const Login = () => {
@@ -21,17 +21,15 @@ const Login = () => {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-950">
+    <div className="flex min-h-screen bg-[#071017]">
       <AuthVisualPanel />
 
-      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-100 via-sky-50 to-emerald-50 p-6 dark:from-gray-950 dark:via-indigo-950 dark:to-cyan-950">
-        <AuthMotionField />
-
+      <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-[#0a151d] p-6">
         <motion.div
           initial={{ opacity: 0, x: 24 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.45 }}
-          className="relative z-10 w-full max-w-md rounded-lg border border-white/70 bg-white/85 p-8 shadow-2xl shadow-indigo-200/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/85 dark:shadow-black/30"
+          className="relative z-10 w-full max-w-md rounded-lg border border-[#22343f] bg-[#0d1820] p-8 shadow-2xl shadow-black/30"
         >
           <div className="mb-8 text-center">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-600 to-cyan-500 shadow-lg shadow-indigo-400/30 lg:hidden">
@@ -39,7 +37,7 @@ const Login = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
               </svg>
             </div>
-            <h1 className="text-2xl font-bold text-gray-950 dark:text-white">Welcome back</h1>
+            <h1 className="text-2xl font-bold text-white">Welcome back</h1>
             <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Sign in to your CloudVault account</p>
           </div>
 
@@ -62,7 +60,7 @@ const Login = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 bg-white px-4 py-3 text-sm text-gray-950 outline-none transition focus:border-transparent focus:ring-2 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                className="w-full rounded-lg border border-[#2a404d] bg-[#09131a] px-4 py-3 text-sm text-white outline-none transition focus:border-transparent focus:ring-2 focus:ring-emerald-400"
               />
             </label>
 
@@ -76,7 +74,7 @@ const Login = () => {
               disabled={isSubmitting}
               whileHover={{ scale: 1.01, boxShadow: '0 12px 35px rgba(79, 70, 229, 0.32)' }}
               whileTap={{ scale: 0.99 }}
-              className="flex w-full items-center justify-center rounded-lg bg-gradient-to-r from-indigo-600 to-cyan-600 px-4 py-3 font-semibold text-white shadow-lg shadow-indigo-500/25 transition disabled:opacity-60"
+              className="flex w-full items-center justify-center rounded-lg bg-[#39d6a2] px-4 py-3 font-semibold text-[#06120f] shadow-lg shadow-emerald-500/20 transition disabled:opacity-60"
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">

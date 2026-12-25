@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import useAuth from '../useAuth';
-import { AuthMotionField } from '../components/AuthBackground';
 import PasswordField from '../components/PasswordField';
 
 const strengthColors = ['bg-gray-200', 'bg-red-400', 'bg-orange-400', 'bg-yellow-400', 'bg-emerald-400'];
@@ -64,14 +63,12 @@ const Register = () => {
   };
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-cyan-100 via-indigo-100 to-emerald-100 p-6 dark:from-gray-950 dark:via-indigo-950 dark:to-cyan-950">
-      <AuthMotionField />
-
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a151d] p-6">
       <motion.div
         initial={{ opacity: 0, y: 24 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
-        className="relative z-10 w-full max-w-md rounded-lg border border-white/70 bg-white/85 p-8 shadow-2xl shadow-indigo-200/70 backdrop-blur-xl dark:border-white/10 dark:bg-gray-900/85 dark:shadow-black/30"
+        className="relative z-10 w-full max-w-md rounded-lg border border-[#22343f] bg-[#0d1820] p-8 shadow-2xl shadow-black/30"
       >
         <div className="mb-7 text-center">
           <RegisterCloud />

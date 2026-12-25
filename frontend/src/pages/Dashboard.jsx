@@ -113,12 +113,12 @@ const Dashboard = () => {
     fetchDashboard();
   }, []);
 
-  const usedPercent = stats ? Math.min((stats.total_storage / (1024 * 1024 * 1024)) * 100, 100) : 0;
-  const quotaBytes = 1024 * 1024 * 1024;
+  const quotaBytes = stats?.quota_bytes || 50 * 1024 * 1024;
+  const usedPercent = stats ? Math.min((stats.total_storage / quotaBytes) * 100, 100) : 0;
   const statCards = [
     { label: 'Total Files', value: stats?.total_files || 0, tag: 'Files', bg: 'bg-blue-50 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300' },
     { label: 'Folders', value: stats?.total_folders || 0, tag: 'Folders', bg: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-300' },
-    { label: 'Storage Used', value: stats ? formatBytes(stats.total_storage) : '0 Bytes', tag: '1 GB quota', bg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' },
+    { label: 'Storage Used', value: stats ? formatBytes(stats.total_storage) : '0 Bytes', tag: `${formatBytes(quotaBytes)} quota`, bg: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-300' },
   ];
 
   return (
@@ -154,7 +154,7 @@ const Dashboard = () => {
               <section className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800">
                 <div className="mb-4 flex items-center justify-between">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Storage Breakdown</h3>
-                  <span className="text-sm text-gray-500 dark:text-gray-400">{formatBytes(stats.total_storage)} of 1 GB</span>
+                <span className="text-sm text-gray-500 dark:text-gray-400">{formatBytes(stats.total_storage)} of {formatBytes(quotaBytes)}</span>
                 </div>
                 <StorageDoughnut categories={stats.storage_by_type || []} />
                 <div className="mt-5 h-3 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700">

@@ -1,5 +1,6 @@
 import os
-from typing import Optional
+import httpx
+from urllib.parse import quote
 from dotenv import load_dotenv
 from supabase import create_client, Client
 
@@ -14,26 +15,15 @@ STORAGE_BUCKET = os.getenv("STORAGE_BUCKET", "cloudvault-files")
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
 
 
-def upload_file(file_data: bytes, file_path: str, content_type: str) -> str:
-    """
-    Upload a file to Supabase Storage.
-    Returns the file path in storage.
-    """
-    try:
-        # Upload file to bucket
-        response = supabase.storage.from_(STORAGE_BUCKET).upload(
-            path=file_path,
-            file=file_data,
-            file_options={"content-type": content_type}
-        )
-        
-        # Get public URL
-        file_url = supabase.storage.from_(STORAGE_BUCKET).get_public_url(file_path)
-        
-        return file_url
-    
-    except Exception as e:
-        raise Exception(f"Failed to upload file: {str(e)}")
+def upload_file(stream, file_path: str, content_type: str, size: int):
+    # Send the spooled multipart file in chunks instead of building a bytes object.
+    response = httpx.post(
+        f"{SUPABASE_URL.rstrip('/')}/storage/v1/object/{quote(STORAGE_BUCKET)}/{quote(file_path)}",
+        headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {SUPABASE_KEY}",
+                 "Content-Type": "application/octet-stream", "Content-Length": str(size)},
+        content=iter(lambda: stream.read(128 * 1024), b""), timeout=30,
+    )
+    response.raise_for_status()
 
 
 def download_file(file_path: str) -> bytes:

@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { useToast } from './Toast';
+import useToast from '../useToast';
 
 const MAX_FILE_SIZE = 50 * 1024 * 1024;
 

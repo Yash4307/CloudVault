@@ -8,7 +8,7 @@ const FolderListItem = ({ folder, onClick, onDelete }) => {
   const handleRename = async () => {
     if (!newName.trim() || newName === folder.name) { setIsRenaming(false); return; }
     try { await renameFolder(folder.id, { new_name: newName }); setIsRenaming(false); }
-    catch (err) { alert('Rename failed'); }
+    catch { alert('Rename failed'); }
   };
 
   return (

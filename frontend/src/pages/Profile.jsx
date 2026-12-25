@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../useAuth';
 import { deleteAccount, getProfile } from '../api';
 import API from '../api';
-import { useToast } from '../components/Toast';
+import useToast from '../useToast';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 
@@ -21,13 +21,13 @@ const Profile = () => {
   const [confirmUsername, setConfirmUsername] = useState('');
   const [deletingAccount, setDeletingAccount] = useState(false);
 
-  useEffect(() => { fetchProfileData(); }, []);
-
-  const fetchProfileData = async () => {
+  const fetchProfileData = useCallback(async () => {
     try { const response = await getProfile(); setProfile(response.data); }
     catch (err) { console.error(err); }
     finally { setLoading(false); }
-  };
+  }, []);
+
+  useEffect(() => { fetchProfileData(); }, [fetchProfileData]);
 
   const formatBytes = (bytes) => {
     if (!bytes) return '0 Bytes';

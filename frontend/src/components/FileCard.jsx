@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { createShareLink, downloadFile, renameFile } from '../api';
+import { createShareLink, downloadFile, renameFile, revokeShareLink } from '../api';
 import FilePreview from './FilePreview';
 import { formatBytes, getFileBadge, getFilenameFromDisposition } from '../utils/fileTypes';
 
@@ -52,6 +52,15 @@ const FileCard = ({ file, onDelete, onRefresh }) => {
       await navigator.clipboard?.writeText(response.data.url);
     } catch {
       alert('Share link failed');
+    }
+  };
+
+  const handleRevokeShare = async () => {
+    try {
+      await revokeShareLink(file.id);
+      setShareUrl('');
+    } catch {
+      alert('Could not revoke share link');
     }
   };
 
@@ -134,6 +143,7 @@ const FileCard = ({ file, onDelete, onRefresh }) => {
               onFocus={(e) => e.target.select()}
             />
             <div className="flex justify-end gap-2">
+              <button onClick={handleRevokeShare} className="mr-auto rounded-lg px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/30">Revoke</button>
               <button onClick={() => setShareUrl('')} className="rounded-lg px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-gray-700">Close</button>
               <button onClick={() => navigator.clipboard?.writeText(shareUrl)} className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700">Copy</button>
             </div>

@@ -37,6 +37,7 @@ export const downloadFile = (fileId) => API.get(`/files/${fileId}/download`, { r
 export const renameFile = (fileId, data) => API.put(`/files/${fileId}/rename`, data);
 export const deleteFile = (fileId) => API.delete(`/files/${fileId}`);
 export const createShareLink = (fileId) => API.post(`/files/${fileId}/share`);
+export const revokeShareLink = (fileId) => API.delete(`/files/${fileId}/share`);
 export const getSharedFile = (token) => API.get(`/share/${token}`);
 export const downloadSharedFile = (token) => API.get(`/share/${token}/download`, { responseType: 'blob' });
 

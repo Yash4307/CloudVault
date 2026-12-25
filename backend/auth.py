@@ -15,7 +15,9 @@ from schemas import TokenData
 load_dotenv()
 
 # Configuration
-SECRET_KEY = os.getenv("JWT_SECRET_KEY", "default-secret-key-change-this")
+SECRET_KEY = os.environ["JWT_SECRET_KEY"]
+if not SECRET_KEY.strip() or SECRET_KEY == "default-secret-key-change-this":
+    raise RuntimeError("Configure a private JWT_SECRET_KEY before starting CloudVault")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 hours
 

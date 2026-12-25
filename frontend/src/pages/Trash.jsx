@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useAuth from '../useAuth';
 import { getTrashFiles, restoreFile, permanentDeleteFile } from '../api';
-import { useToast } from '../components/Toast';
+import useToast from '../useToast';
 import Navbar from '../components/Navbar';
 import Sidebar from '../components/Sidebar';
 
@@ -13,15 +13,15 @@ const Trash = () => {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { loadTrash(); }, []);
-
-  const loadTrash = async () => {
+  const loadTrash = useCallback(async () => {
     try {
       const response = await getTrashFiles();
       setFiles(response.data);
-    } catch (err) { addToast('Failed to load trash', 'error'); }
+    } catch { addToast('Failed to load trash', 'error'); }
     finally { setLoading(false); }
-  };
+  }, [addToast]);
+
+  useEffect(() => { loadTrash(); }, [loadTrash]);
 
   const handleRestore = async (fileId) => {
     try {

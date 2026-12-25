@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import ThemeContext from './theme-context';
 
 const ThemeProvider = ({ children }) => {
-  const [dark, setDark] = useState(() => localStorage.getItem('theme') === 'dark');
+  const [dark, setDark] = useState(() => localStorage.getItem('theme') !== 'light');
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);

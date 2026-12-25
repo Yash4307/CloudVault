@@ -1,5 +1,6 @@
-from sqlalchemy import func
-from fastapi import FastAPI, Depends, HTTPException, UploadFile, File, Query, Response, status
+from limits import UploadBodyLimit, throttle
+from sqlalchemy import func, text, case, and_
+from fastapi import FastAPI, Request, Depends, HTTPException, UploadFile, File, Query, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import desc, asc, or_
@@ -24,7 +25,8 @@ from auth import (
 from storage import upload_file, download_file, delete_file, ensure_bucket_exists
 
 # Create database tables
-Base.metadata.create_all(bind=engine)
+if os.getenv("BOOTSTRAP_RESOURCES", "false").lower() == "true":
+    Base.metadata.create_all(bind=engine)
 
 # Create FastAPI app
 app = FastAPI(
@@ -46,11 +48,15 @@ allowed_origins = [
 ]
 MAX_UPLOAD_SIZE = 50 * 1024 * 1024
 
+USER_QUOTA = int(os.getenv("USER_QUOTA_MB", "50")) * 1024**2
+GLOBAL_QUOTA = int(os.getenv("GLOBAL_QUOTA_MB", "700")) * 1024**2
+app.add_middleware(UploadBodyLimit, maximum=MAX_UPLOAD_SIZE + 64 * 1024)
+
 # CORS middleware
 app.add_middleware(
     CORSMiddleware,
     allow_origins=list(dict.fromkeys(default_origins + allowed_origins)),
-    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app"),
+    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX"),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -60,7 +66,8 @@ app.add_middleware(
 # ============ Startup ============
 @app.on_event("startup")
 async def startup_event():
-    ensure_bucket_exists()
+    if os.getenv("BOOTSTRAP_RESOURCES", "false").lower() == "true":
+        ensure_bucket_exists()
     print("CloudVault API started successfully")
 
 
@@ -110,7 +117,8 @@ def file_download_response(file_record: FileModel, file_data: bytes) -> Response
 
 # ============ Auth Routes ============
 @app.post("/register", response_model=Token)
-def register(user: UserRegister, db: Session = Depends(get_db)):
+def register(user: UserRegister, request: Request, db: Session = Depends(get_db)):
+    throttle(("register", request.client.host if request.client else "unknown"), 5)
     existing_email = db.query(User).filter(User.email == user.email).first()
     if existing_email:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered")
@@ -133,7 +141,8 @@ def register(user: UserRegister, db: Session = Depends(get_db)):
 
 
 @app.post("/login", response_model=Token)
-def login(user: UserLogin, db: Session = Depends(get_db)):
+def login(user: UserLogin, request: Request, db: Session = Depends(get_db)):
+    throttle(("login", request.client.host if request.client else "unknown"), 10)
     db_user = db.query(User).filter(User.email == user.email).first()
     if not db_user or not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
@@ -154,12 +163,9 @@ def get_profile(current_user: User = Depends(get_current_user), db: Session = De
     total_folders = db.query(Folder).filter(Folder.user_id == current_user.id).count()
     
     # ✅ FIXED: Exclude deleted files from storage calculation
-    files = db.query(FileModel).filter(
-        FileModel.user_id == current_user.id,
-        FileModel.is_deleted == False
-    ).all()
-    total_storage = sum(f.file_size for f in files)
+    total_storage = db.query(func.sum(FileModel.file_size)).filter_by(user_id=current_user.id).scalar() or 0
     return UserProfile(
+        quota_bytes=USER_QUOTA,
         id=current_user.id,
         email=current_user.email,
         username=current_user.username,
@@ -172,37 +178,52 @@ def get_profile(current_user: User = Depends(get_current_user), db: Session = De
 
 # ============ File Routes ============
 @app.post("/files/upload", response_model=FileOut)
-async def upload_file_route(
+def upload_file_route(
     file: UploadFile = File(...),
     folder_id: Optional[int] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    file_data = await file.read()
-    if len(file_data) > MAX_UPLOAD_SIZE:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="File size exceeds 50MB limit")
-    
-    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    file_path = f"{current_user.id}/{timestamp}_{file.filename}"
-    
-    try:
-        upload_file(file_data, file_path, file.content_type)
-    except Exception as e:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"Upload failed: {str(e)}")
-    
+    throttle(("upload", current_user.id), 12)
+    size = file.size
+    if size is None or size > MAX_UPLOAD_SIZE:
+        raise HTTPException(413, "File size exceeds 50 MB limit")
+    if folder_id is not None and not db.query(Folder.id).filter_by(
+        id=folder_id, user_id=current_user.id
+    ).with_for_update().first():
+        raise HTTPException(404, "Folder not found")
+    # Serialize quota checks across all PostgreSQL workers until metadata commits.
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(text("SELECT pg_advisory_xact_lock(74923001)"))
+    usage = db.query(func.sum(FileModel.file_size))
+    if (usage.filter(FileModel.user_id == current_user.id).scalar() or 0) + size > USER_QUOTA:
+        raise HTTPException(413, "Account storage limit reached (including Trash)")
+    if (usage.scalar() or 0) + size > GLOBAL_QUOTA:
+        raise HTTPException(507, "CloudVault storage is full")
+    file_path = f"{current_user.id}/{secrets.token_hex(20)}"
     new_file = FileModel(
         name=file.filename,
         original_name=file.filename,
         file_path=file_path,
         file_type=file.content_type or "application/octet-stream",
-        file_size=len(file_data),
+        file_size=size,
         user_id=current_user.id,
         folder_id=folder_id
     )
     db.add(new_file)
     db.flush()
     log_activity(db, current_user.id, "uploaded", new_file.name, "file", file_id=new_file.id)
-    db.commit()
+    try:
+        upload_file(file.file, file_path, file.content_type, size)
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(502, "Storage upload failed") from exc
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        delete_file(file_path)
+        raise
     db.refresh(new_file)
     return new_file
 
@@ -213,6 +234,8 @@ def list_files(
     search: Optional[str] = None,
     sort_by: Optional[str] = "created_at",
     order: Optional[str] = "desc",
+    limit: Optional[int] = Query(None, ge=1, le=100),
+    after: Optional[int] = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -226,13 +249,17 @@ def list_files(
     if search:
         query = query.filter(FileModel.name.ilike(f"%{search}%"))
     
-    sort_column = getattr(FileModel, sort_by, FileModel.created_at)
-    if order == "asc":
-        query = query.order_by(asc(sort_column))
-    else:
-        query = query.order_by(desc(sort_column))
-    
-    return query.all()
+    sort_column = {"name": FileModel.name, "file_size": FileModel.file_size, "file_type": FileModel.file_type,
+                   "created_at": FileModel.created_at}.get(sort_by, FileModel.created_at)
+    direction = asc if order == "asc" else desc
+    if after is not None:
+        cursor = query.filter(FileModel.id == after).first()
+        if not cursor:
+            raise HTTPException(400, "Invalid file cursor")
+        value = getattr(cursor, sort_column.key)
+        compare = (lambda a, b: a > b) if order == "asc" else (lambda a, b: a < b)
+        query = query.filter(or_(compare(sort_column, value), and_(sort_column == value, compare(FileModel.id, after))))
+    return query.order_by(direction(sort_column), direction(FileModel.id)).limit(limit).all()
 
 
 @app.get("/files/trash", response_model=List[FileTrashOut])
@@ -275,6 +302,15 @@ def create_share_link(file_id: int, current_user: User = Depends(get_current_use
         url=f"{frontend_url}/share/{shared_link.token}",
         expires_at=shared_link.expires_at
     )
+
+
+@app.delete("/files/{file_id}/share", response_model=MessageResponse)
+def revoke_share(file_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not db.query(FileModel.id).filter_by(id=file_id, user_id=current_user.id).first():
+        raise HTTPException(404, "File not found")
+    db.query(SharedLink).filter_by(file_id=file_id, user_id=current_user.id).delete()
+    db.commit()
+    return MessageResponse(message="All links revoked")
 
 
 @app.get("/files/{file_id}", response_model=FileOut)
@@ -329,6 +365,7 @@ def soft_delete_file(file_id: int, current_user: User = Depends(get_current_user
     if not file_record:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
     
+    db.query(SharedLink).filter_by(file_id=file_id, user_id=current_user.id).delete()
     file_record.is_deleted = True
     file_record.deleted_at = func.now()
     log_activity(db, current_user.id, "deleted", file_record.name, "file", file_id=file_record.id)
@@ -367,7 +404,7 @@ def permanent_delete_file(file_id: int, current_user: User = Depends(get_current
     try:
         delete_file(file_record.file_path)
     except Exception as e:
-        print(f"Warning: Could not delete from storage: {str(e)}")
+        raise HTTPException(502, "Storage unavailable. Please retry deletion.") from e
     
     db.query(SharedLink).filter(SharedLink.file_id == file_record.id).delete(synchronize_session=False)
     db.query(Activity).filter(Activity.file_id == file_record.id).update(
@@ -439,18 +476,21 @@ def delete_folder(folder_id: int, current_user: User = Depends(get_current_user)
     if not folder:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
     
-    files = db.query(FileModel).filter(
-        FileModel.folder_id == folder_id,
-        FileModel.user_id == current_user.id
-    ).all()
-    for file in files:
+    tree = db.query(Folder.id).filter_by(id=folder_id, user_id=current_user.id).cte(recursive=True)
+    tree = tree.union(db.query(Folder.id).filter(Folder.parent_id == tree.c.id, Folder.user_id == current_user.id))
+    ids = [row[0] for row in db.query(tree.c.id)]
+    members = db.query(FileModel).filter(FileModel.folder_id.in_(ids))
+    if members.filter(FileModel.user_id != current_user.id).count() or db.query(Folder).filter(
+        Folder.parent_id.in_(ids), Folder.user_id != current_user.id
+    ).count():
+        raise HTTPException(409, "Folder contains inconsistent ownership; contact the administrator")
+    for item in members.all():
         try:
-            delete_file(file.file_path)
-        except Exception as e:
-            print(f"Warning: Could not delete file from storage: {str(e)}")
-    
+            delete_file(item.file_path)
+        except Exception as exc:
+            raise HTTPException(502, "Storage cleanup incomplete. Retry folder deletion.") from exc
     log_activity(db, current_user.id, "deleted", folder.name, "folder")
-    db.delete(folder)
+    db.query(Folder).filter(Folder.id.in_(ids)).delete(synchronize_session=False)
     db.commit()
     return MessageResponse(message="Folder deleted successfully")
 
@@ -473,17 +513,14 @@ def get_dashboard(current_user: User = Depends(get_current_user), db: Session = 
     total_folders = db.query(Folder).filter(Folder.user_id == current_user.id).count()
     
     # ✅ FIXED: Exclude deleted files from storage
-    files = db.query(FileModel).filter(
-        FileModel.user_id == current_user.id,
-        FileModel.is_deleted == False
-    ).all()
-    total_storage = sum(f.file_size for f in files)
-    
-    # ✅ FIXED: Exclude deleted files from recent
-    for file_record in files:
-        category = file_category(file_record.file_type)
-        category_map[category]["bytes"] += file_record.file_size
-        category_map[category]["count"] += 1
+    total_storage = 0
+    for mime, size, count in db.query(FileModel.file_type, func.sum(FileModel.file_size), func.count(FileModel.id)).filter(
+        FileModel.user_id == current_user.id
+    ).group_by(FileModel.file_type):
+        category = category_map[file_category(mime)]
+        category["bytes"] += size
+        category["count"] += count
+        total_storage += size
 
     recent_files = db.query(FileModel).filter(
         FileModel.user_id == current_user.id,
@@ -494,6 +531,7 @@ def get_dashboard(current_user: User = Depends(get_current_user), db: Session = 
     ).order_by(desc(Activity.created_at)).limit(8).all()
     
     return DashboardStats(
+        quota_bytes=USER_QUOTA,
         total_files=total_files,
         total_folders=total_folders,
         total_storage=total_storage,
@@ -511,11 +549,12 @@ def get_shared_file(token: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared file not found")
 
     now = datetime.now(shared_link.expires_at.tzinfo) if shared_link.expires_at and shared_link.expires_at.tzinfo else datetime.utcnow()
-    if shared_link.expires_at and shared_link.expires_at < now:
+    if not shared_link.expires_at or shared_link.expires_at <= now:
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Share link has expired")
 
     file_record = db.query(FileModel).filter(
         FileModel.id == shared_link.file_id,
+        FileModel.user_id == shared_link.user_id,
         FileModel.is_deleted == False
     ).first()
     if not file_record:
@@ -530,11 +569,12 @@ def download_shared_file(token: str, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Shared file not found")
 
     now = datetime.now(shared_link.expires_at.tzinfo) if shared_link.expires_at and shared_link.expires_at.tzinfo else datetime.utcnow()
-    if shared_link.expires_at and shared_link.expires_at < now:
+    if not shared_link.expires_at or shared_link.expires_at <= now:
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Share link has expired")
 
     file_record = db.query(FileModel).filter(
         FileModel.id == shared_link.file_id,
+        FileModel.user_id == shared_link.user_id,
         FileModel.is_deleted == False
     ).first()
     if not file_record:
@@ -614,3 +654,10 @@ def delete_account(
 @app.get("/")
 def root():
     return {"message": "CloudVault API is running", "version": "1.0.0"}
+
+
+@app.get("/health")
+def health(db: Session = Depends(get_db)):
+    """Lightweight readiness probe; the query also keeps the database active when monitored."""
+    db.execute(text("SELECT 1"))
+    return {"status": "ok"}

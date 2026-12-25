@@ -12,7 +12,7 @@ const FolderCard = ({ folder, onClick, onDelete, onRefresh }) => {
       await renameFolder(folder.id, { new_name: newName });
       setIsRenaming(false);
       onRefresh();
-    } catch (err) { alert('Rename failed'); }
+    } catch { alert('Rename failed'); }
   };
 
   return (

@@ -41,6 +41,7 @@ class UserOut(BaseModel):
 
 
 class UserProfile(BaseModel):
+    quota_bytes: int
     id: int
     email: str
     username: str
@@ -139,6 +140,7 @@ class ActivityOut(BaseModel):
 
 
 class DashboardStats(BaseModel):
+    quota_bytes: int
     total_files: int
     total_folders: int
     total_storage: int  # in bytes

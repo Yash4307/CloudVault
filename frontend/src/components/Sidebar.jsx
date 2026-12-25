@@ -20,12 +20,12 @@ const Sidebar = () => {
   };
 
   return (
-    <aside className="w-60 bg-white dark:bg-gray-900 border-r border-gray-100 dark:border-gray-800 min-h-[calc(100vh-57px)] p-4 flex flex-col gap-1">
+    <aside className="w-16 md:w-60 bg-white dark:bg-[#0a151d] border-r border-gray-100 dark:border-gray-800 min-h-[calc(100vh-57px)] p-2 md:p-4 flex flex-col gap-1">
       {links.map((link) => (
         <Link
           key={link.to}
           to={link.to}
-          className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
+          className={`flex items-center justify-center md:justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 ${
             isActive(link.to)
               ? 'bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 shadow-sm'
               : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-white'
@@ -34,12 +34,12 @@ const Sidebar = () => {
           <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             {icons[link.icon]}
           </svg>
-          {link.label}
+          <span className="hidden md:inline">{link.label}</span>
         </Link>
       ))}
 
       {/* Storage indicator */}
-      <div className="mt-auto pt-4 border-t border-gray-100 dark:border-gray-800">
+      <div className="mt-auto hidden border-t border-gray-100 pt-4 dark:border-gray-800 md:block">
         <div className="px-3 py-3 rounded-xl bg-gray-50 dark:bg-gray-800">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-2">
             <span>Storage</span>

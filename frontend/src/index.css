@@ -14,6 +14,16 @@
   --shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.1);
 }
 
+/* CloudVault workspace theme: dense, calm, and operational rather than glassy. */
+:root {
+  --cv-ink: #071017;
+  --cv-surface: #0d1820;
+  --cv-surface-raised: #12212b;
+  --cv-border: #22343f;
+  --cv-accent: #39d6a2;
+  --cv-accent-strong: #19b887;
+}
+
 body {
   margin: 0;
   font-family: var(--font-sans);
@@ -23,7 +33,7 @@ body {
 }
 
 .dark body {
-  background: #0f172a;
+  background: var(--cv-ink);
 }
 
 * {
@@ -86,4 +96,27 @@ body {
 .dark .skeleton {
   background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
   background-size: 200% 100%;
+}
+
+/* Normalize the existing utility classes onto the new visual system. */
+.dark .bg-\[\#0f172a\] { background-color: var(--cv-ink) !important; }
+.dark .bg-gray-900 { background-color: var(--cv-surface) !important; }
+.dark .bg-gray-800 { background-color: var(--cv-surface-raised) !important; }
+.dark .border-gray-800, .dark .border-gray-700 { border-color: var(--cv-border) !important; }
+.dark .border-gray-100 { border-color: var(--cv-border) !important; }
+.dark .bg-indigo-600, .dark .bg-indigo-700 { background-color: var(--cv-accent-strong) !important; }
+.dark .hover\:bg-indigo-700:hover { background-color: var(--cv-accent) !important; }
+.dark .text-indigo-600, .dark .text-indigo-700, .dark .text-indigo-400 { color: var(--cv-accent) !important; }
+.dark .text-indigo-300 { color: #8bf1d0 !important; }
+.dark .ring-indigo-500 { --tw-ring-color: var(--cv-accent) !important; }
+.dark .focus\:ring-indigo-500:focus { --tw-ring-color: var(--cv-accent) !important; }
+.dark .bg-gradient-to-r.from-indigo-500 { background-image: linear-gradient(to right, var(--cv-accent-strong), #4dd7ed) !important; }
+.dark .bg-gradient-to-r.from-indigo-600 { background-image: linear-gradient(to right, var(--cv-accent-strong), #239cc0) !important; }
+.dark .shadow-indigo-500\/25 { --tw-shadow-color: rgb(57 214 162 / 25%) !important; }
+.dark .backdrop-blur-lg, .dark .backdrop-blur-xl { backdrop-filter: none; }
+
+.cv-panel {
+  border: 1px solid var(--cv-border);
+  background: var(--cv-surface);
+  border-radius: 8px;
 }
